@@ -24,8 +24,10 @@ public final class TeleponScene extends AbstractScene {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
-        int imageHeight = Math.min(430, height - 60);
-        int imageWidth = (int) (SCREEN.getWidth() * imageHeight / SCREEN.getHeight());
+        double scale = Math.min((width * 0.95) / SCREEN.getWidth(),
+                (height * 0.95) / SCREEN.getHeight());
+        int imageWidth = (int) (SCREEN.getWidth() * scale);
+        int imageHeight = (int) (SCREEN.getHeight() * scale);
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 

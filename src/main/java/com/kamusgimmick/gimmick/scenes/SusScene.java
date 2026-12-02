@@ -23,8 +23,8 @@ public final class SusScene extends AbstractScene {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
-        int maxWidth = Math.min(380, width / 2);
-        int maxHeight = Math.min(220, height / 3);
+        int maxWidth = Math.max(1, (int) (width * 0.95));
+        int maxHeight = Math.max(1, (int) (height * 0.95));
         double scale = Math.min((double) maxWidth / IMAGE.getWidth(),
                 (double) maxHeight / IMAGE.getHeight());
         int imageWidth = (int) (IMAGE.getWidth() * scale);

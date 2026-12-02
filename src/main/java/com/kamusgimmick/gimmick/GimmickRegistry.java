@@ -1,6 +1,8 @@
 package com.kamusgimmick.gimmick;
 
 import com.kamusgimmick.data.RedBlackTree;
+import com.kamusgimmick.gimmick.scenes.DosenScene;
+import com.kamusgimmick.gimmick.scenes.MobilListrikScene;
 import com.kamusgimmick.gimmick.scenes.SusScene;
 import com.kamusgimmick.gimmick.scenes.TeleponScene;
 import com.kamusgimmick.model.KamusEntry;
@@ -48,6 +50,8 @@ public final class GimmickRegistry {
     private static final List<Rule> RULES = new ArrayList<>();
 
     static {
+        RULES.add(new Rule(MobilListrikScene::new, "mobil listrik", "electric car", "electric vehicle"));
+        RULES.add(new Rule(DosenScene::new, "dosen", "pengajar", "lecturer", "teacher"));
         RULES.add(new Rule(TeleponScene::new, "telepon", "telephone"));
         RULES.add(new Rule(SusScene::new, "sus", "suspicious"));
     }

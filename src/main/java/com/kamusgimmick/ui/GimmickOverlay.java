@@ -21,8 +21,6 @@ import java.awt.geom.RoundRectangle2D;
  */
 public final class GimmickOverlay extends JPanel {
     private static final long DISPLAY_MS = 10000;
-    private static final int MAX_CARD_WIDTH = 900;
-    private static final int MAX_CARD_HEIGHT = 560;
 
     private GimmickScene scene;
     private Timer timer;
@@ -102,6 +100,12 @@ public final class GimmickOverlay extends JPanel {
         }
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        double scale = popScale();
+        double centerX = getWidth() / 2.0;
+        double centerY = getHeight() / 2.0;
+        g2.translate(centerX, centerY);
+        g2.scale(scale, scale);
+        g2.translate(-centerX, -centerY);
 
         if (scene.transparentOverlay()) {
             g2.setColor(new Color(15, 23, 42, (int) (16 * phase)));
@@ -166,6 +170,12 @@ public final class GimmickOverlay extends JPanel {
         g2.dispose();
     }
 
+    /** Punch cepat dengan sedikit overshoot, lalu kembali ke ukuran normal. */
+    private float popScale() {
+        float t = Math.min(1f, (System.currentTimeMillis() - startedAt) / 360f);
+        return (float) (1.0 - Math.exp(-7.0 * t) * Math.cos(10.0 * t));
+    }
+
     private Color tintFor(GimmickScene scene) {
         String name = scene.getClass().getSimpleName();
         if (name.equals("FireForestScene")) return new Color(0xF97316);
@@ -184,10 +194,10 @@ public final class GimmickOverlay extends JPanel {
     }
 
     private int cardWidth() {
-        return Math.min(MAX_CARD_WIDTH, Math.max(260, getWidth() - 40));
+        return Math.max(260, (int) (getWidth() * 0.95));
     }
 
     private int cardHeight() {
-        return Math.min(MAX_CARD_HEIGHT, Math.max(210, getHeight() - 80));
+        return Math.max(210, (int) (getHeight() * 0.95));
     }
 }
