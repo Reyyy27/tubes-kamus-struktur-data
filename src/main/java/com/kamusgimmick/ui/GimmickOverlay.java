@@ -104,7 +104,7 @@ public final class GimmickOverlay extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         if (scene.transparentOverlay()) {
-            g2.setColor(new Color(15, 23, 42, (int) (40 * phase)));
+            g2.setColor(new Color(15, 23, 42, (int) (16 * phase)));
             g2.fillRect(0, 0, getWidth(), getHeight());
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, phase));
             scene.draw(g2, getWidth(), getHeight());

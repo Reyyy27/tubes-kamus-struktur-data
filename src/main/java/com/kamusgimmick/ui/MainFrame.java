@@ -54,6 +54,8 @@ public final class MainFrame extends JFrame {
     private final JPanel homeSuggestions = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
     private final JPanel resultSuggestions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
     private final JPanel results = new JPanel();
+    private final JPanel homeResults = new JPanel();
+    private final JScrollPane homeResultScroll = new JScrollPane(homeResults);
     private final JScrollPane resultScroll;
     private final GimmickOverlay overlay = new GimmickOverlay();
     private final JLabel status = new JLabel("Kamus Indonesia ⇄ Inggris  •  ketik kata lalu tekan ENTER");
@@ -62,6 +64,7 @@ public final class MainFrame extends JFrame {
     private final JPanel centerCards = new JPanel(new CardLayout());
     private Supplier<GimmickScene> lastGimmick;
     private JButton ulangiButton;
+    private JButton homeUlangiButton;
     private boolean settingText;
 
     public MainFrame() throws IOException {
@@ -100,6 +103,16 @@ public final class MainFrame extends JFrame {
         results.setLayout(new BoxLayout(results, BoxLayout.Y_AXIS));
         results.setBackground(Color.WHITE);
         results.setBorder(BorderFactory.createEmptyBorder(8, 4, 24, 4));
+
+        homeResults.setLayout(new BoxLayout(homeResults, BoxLayout.Y_AXIS));
+        homeResults.setBackground(Color.WHITE);
+        homeResults.setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 4));
+        homeResultScroll.setPreferredSize(new Dimension(820, 150));
+        homeResultScroll.setMaximumSize(new Dimension(820, 150));
+        homeResultScroll.setBorder(null);
+        homeResultScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        homeResultScroll.getVerticalScrollBar().setUnitIncrement(16);
+        homeResultScroll.setVisible(false);
 
         JPanel wrap = new JPanel(null) {
             @Override
@@ -177,13 +190,7 @@ public final class MainFrame extends JFrame {
         ulangiButton = new JButton("Ulangi efek");
         style(ulangiButton, new Color(0x7C3AED));
         ulangiButton.setVisible(false);
-        ulangiButton.addActionListener(e -> {
-            if (lastGimmick != null) {
-                overlay.show(lastGimmick.get());
-            } else {
-                status.setText("Belum ada gimmick untuk kata ini.");
-            }
-        });
+        ulangiButton.addActionListener(e -> replayGimmick());
         row.add(ulangiButton);
 
         JButton beranda = new JButton("Beranda");
@@ -234,14 +241,22 @@ public final class MainFrame extends JFrame {
         JButton acak = new JButton("Kata Acak");
         style(acak, new Color(0x0F766E));
         acak.addActionListener(e -> randomSearch());
+        homeUlangiButton = new JButton("Ulangi efek");
+        style(homeUlangiButton, new Color(0x7C3AED));
+        homeUlangiButton.setVisible(false);
+        homeUlangiButton.addActionListener(e -> replayGimmick());
         buttons.add(cari);
         buttons.add(acak);
+        buttons.add(homeUlangiButton);
         box.add(buttons);
         box.add(Box.createVerticalStrut(10));
 
         homeSuggestions.setOpaque(false);
         box.add(homeSuggestions);
-        box.add(Box.createVerticalStrut(34));
+        box.add(Box.createVerticalStrut(8));
+        homeResultScroll.setAlignmentX(CENTER_ALIGNMENT);
+        box.add(homeResultScroll);
+        box.add(Box.createVerticalStrut(20));
 
         JLabel coba = new JLabel("Coba kata yang punya gimmick:");
         coba.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
@@ -387,7 +402,7 @@ public final class MainFrame extends JFrame {
             status.setText("Ketik kata dulu, ya.");
             return;
         }
-        setMode(true);
+        setMode(false);
         SearchResult result = repo.search(query);
         renderResults(query, result);
 
@@ -396,6 +411,7 @@ public final class MainFrame extends JFrame {
         lastGimmick = gimmick == null ? null
                 : () -> GimmickRegistry.sceneFor(query, result.primary());
         ulangiButton.setVisible(gimmick != null);
+        homeUlangiButton.setVisible(gimmick != null);
         overlay.dismiss();
 
         if (gimmick != null) {
@@ -421,33 +437,53 @@ public final class MainFrame extends JFrame {
         overlay.dismiss();
         lastGimmick = null;
         ulangiButton.setVisible(false);
+        homeUlangiButton.setVisible(false);
         results.removeAll();
+        homeResults.removeAll();
+        homeResultScroll.setVisible(false);
         results.revalidate();
+        homeResults.revalidate();
         setMode(false);
         status.setText("Kamus Indonesia ⇄ Inggris  •  ketik kata lalu tekan ENTER");
     }
 
     private void renderResults(String query, SearchResult result) {
-        results.removeAll();
+        renderResultsInto(results, query, result);
+        renderResultsInto(homeResults, query, result);
+        homeResultScroll.setVisible(true);
+        homeResultScroll.revalidate();
+        homeResultScroll.getVerticalScrollBar().setValue(0);
+        resultScroll.getVerticalScrollBar().setValue(0);
+    }
+
+    private void renderResultsInto(JPanel target, String query, SearchResult result) {
+        target.removeAll();
         JLabel summary = new JLabel("<html><span style='color:#64748B;font-size:12px'>"
                 + "Hasil untuk <b>" + escape(query) + "</b>"
                 + (result.found() ? "" : "  •  tidak ditemukan") + "</span></html>");
         summary.setAlignmentX(LEFT_ALIGNMENT);
-        results.add(summary);
-        results.add(Box.createVerticalStrut(12));
+        target.add(summary);
+        target.add(Box.createVerticalStrut(12));
 
         if (result.found()) {
-            results.add(new ResultCard(result.primary(), result.direction(), false,
+            target.add(new ResultCard(result.primary(), result.direction(), false,
                     gimmickLabel(result.primary())));
             for (KamusEntry alt : result.alternatives()) {
-                results.add(new ResultCard(alt, "", true, gimmickLabel(alt)));
+                target.add(new ResultCard(alt, "", true, gimmickLabel(alt)));
             }
         } else {
-            results.add(notFoundCard(query, result.suggestions()));
+            target.add(notFoundCard(query, result.suggestions()));
         }
-        results.revalidate();
-        results.repaint();
-        resultScroll.getVerticalScrollBar().setValue(0);
+        target.revalidate();
+        target.repaint();
+    }
+
+    private void replayGimmick() {
+        if (lastGimmick != null) {
+            overlay.show(lastGimmick.get());
+        } else {
+            status.setText("Belum ada gimmick untuk kata ini.");
+        }
     }
 
     private String gimmickLabel(KamusEntry entry) {

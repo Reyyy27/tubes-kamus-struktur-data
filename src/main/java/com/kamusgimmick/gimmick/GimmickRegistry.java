@@ -1,6 +1,7 @@
 package com.kamusgimmick.gimmick;
 
 import com.kamusgimmick.data.RedBlackTree;
+import com.kamusgimmick.gimmick.scenes.SusScene;
 import com.kamusgimmick.gimmick.scenes.TeleponScene;
 import com.kamusgimmick.model.KamusEntry;
 
@@ -48,6 +49,7 @@ public final class GimmickRegistry {
 
     static {
         RULES.add(new Rule(TeleponScene::new, "telepon", "telephone"));
+        RULES.add(new Rule(SusScene::new, "sus", "suspicious"));
     }
 
     private GimmickRegistry() { }
