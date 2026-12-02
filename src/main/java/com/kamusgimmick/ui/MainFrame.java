@@ -268,8 +268,7 @@ public final class MainFrame extends JFrame {
         JPanel chips = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
         chips.setOpaque(false);
         chips.setAlignmentX(CENTER_ALIGNMENT);
-        for (String word : new String[]{"kebakaran hutan", "hujan", "gempa",
-                "salju", "matahari", "kucing", "jantung", "kopi", "bintang"}) {
+        for (String word : new String[]{"mobil listrik", "dosen", "telepon", "mencurigakan"}) {
             JButton chip = new JButton(word);
             chip.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
             chip.setForeground(new Color(0x1D4ED8));

@@ -53,7 +53,7 @@ public final class GimmickRegistry {
         RULES.add(new Rule(MobilListrikScene::new, "mobil listrik", "electric car", "electric vehicle"));
         RULES.add(new Rule(DosenScene::new, "dosen", "pengajar", "lecturer", "teacher"));
         RULES.add(new Rule(TeleponScene::new, "telepon", "telephone"));
-        RULES.add(new Rule(SusScene::new, "sus", "suspicious"));
+        RULES.add(new Rule(SusScene::new, "suspicious"));
     }
 
     private GimmickRegistry() { }
