@@ -265,7 +265,7 @@ public final class MainFrame extends JFrame {
         title.setAlignmentX(CENTER_ALIGNMENT);
         box.add(title);
 
-        JLabel subtitle = new JLabel("Kamus Indonesia ⇄ Inggris");
+        JLabel subtitle = new JLabel("Kamus Indonesia ⇄ Inggris dengan kejutan saat pencarian");
         subtitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         subtitle.setForeground(new Color(0xCBD5E1));
         subtitle.setAlignmentX(CENTER_ALIGNMENT);
