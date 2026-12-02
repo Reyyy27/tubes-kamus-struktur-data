@@ -1,18 +1,22 @@
 package com.kamusgimmick.gimmick.scenes;
 
+import com.kamusgimmick.SoundPlayer;
 import com.kamusgimmick.gimmick.AbstractScene;
-
-import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import javax.imageio.ImageIO;
 
 /** Menampilkan aset gimmick mobil listrik. */
 public final class MobilListrikScene extends AbstractScene {
     private static final String IMAGE_RESOURCE = "/gimmick/mobil listrik.png";
     private static final BufferedImage IMAGE = loadImage();
+
+    public MobilListrikScene() {
+        SoundPlayer.playSound("bus-honk-meme.wav");
+    }
 
     @Override public String label() { return "Mobil Listrik"; }
     @Override public String emoji() { return "⚡"; }
