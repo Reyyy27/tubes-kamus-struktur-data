@@ -94,7 +94,7 @@ public final class MainFrame extends JFrame {
             }
         });
 
-        setTitle(repo.judul() + "  |  KamusGimmick v" + repo.versi());
+        setTitle(repo.judul() + "  |  KamusNORMAL v" + repo.versi());
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(860, 560));
         setSize(1000, 660);
@@ -169,7 +169,7 @@ public final class MainFrame extends JFrame {
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createEmptyBorder(12, 20, 8, 20));
 
-        JLabel brand = new JLabel("KamusGimmick");
+        JLabel brand = new JLabel("KamusNORMAL");
         brand.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
         brand.setForeground(new Color(0x1D4ED8));
 
@@ -214,13 +214,13 @@ public final class MainFrame extends JFrame {
         box.setOpaque(false);
         box.setAlignmentX(CENTER_ALIGNMENT);
 
-        JLabel title = new JLabel("KamusGimmick");
+        JLabel title = new JLabel("KamusNORMAL");
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 44));
         title.setForeground(new Color(0x1D4ED8));
         title.setAlignmentX(CENTER_ALIGNMENT);
         box.add(title);
 
-        JLabel subtitle = new JLabel("Kamus Indonesia ⇄ Inggris dengan kejutan saat pencarian");
+        JLabel subtitle = new JLabel("Kamus Indonesia ⇄ Inggris");
         subtitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         subtitle.setForeground(new Color(0x64748B));
         subtitle.setAlignmentX(CENTER_ALIGNMENT);
