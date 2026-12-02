@@ -1,6 +1,7 @@
 package com.kamusgimmick.gimmick;
 
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 
 /** Sebuah animasi gimmick yang digambar ke dalam panel. */
 public interface GimmickScene {
@@ -14,6 +15,12 @@ public interface GimmickScene {
     default boolean transparentOverlay() {
         return false;
     }
+
+    default boolean fullScreenEffect() {
+        return false;
+    }
+
+    default void setBackdrop(BufferedImage backdrop) { }
 
     default int fps() {
         return 30;

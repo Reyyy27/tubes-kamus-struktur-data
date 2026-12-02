@@ -93,6 +93,8 @@ public final class MainFrame extends JFrame {
             }
         };
         layer.add(page, Integer.valueOf(0));
+        page.setBounds(0, 0, 1000, 660);
+        overlay.setBackdropSource(page);
         overlay.setBounds(0, 0, 1000, 660);
         layer.add(overlay, Integer.valueOf(1));
 
@@ -313,7 +315,7 @@ public final class MainFrame extends JFrame {
         JPanel chips = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
         chips.setOpaque(false);
         chips.setAlignmentX(CENTER_ALIGNMENT);
-        for (String word : new String[]{"mobil listrik", "dosen", "telepon", "mencurigakan"}) {
+        for (String word : new String[]{"mobil listrik", "dosen", "telepon", "mencurigakan", "lubang hitam", "tidur"}) {
             JButton chip = new JButton(word);
             chip.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
             chip.setForeground(Color.WHITE);
@@ -464,9 +466,9 @@ public final class MainFrame extends JFrame {
         overlay.dismiss();
 
         if (gimmick != null) {
-            overlay.show(gimmick);
             status.setText("Ditemukan '" + query + "'  •  " + result.direction()
                     + "  •  klik di mana saja untuk menutup efek");
+            overlay.show(gimmick);
         } else if (result.found()) {
             status.setText("Ditemukan '" + query + "'  •  " + result.direction());
         } else {

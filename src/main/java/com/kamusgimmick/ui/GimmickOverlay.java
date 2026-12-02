@@ -3,10 +3,12 @@ package com.kamusgimmick.ui;
 import com.kamusgimmick.gimmick.GimmickScene;
 
 import javax.swing.JPanel;
+import javax.swing.RepaintManager;
 import javax.swing.Timer;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -14,6 +16,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 
 /**
  * Efek gimmick yang muncul sebagai popup di atas halaman, lalu hilang sendiri.
@@ -22,6 +25,7 @@ import java.awt.geom.RoundRectangle2D;
 public final class GimmickOverlay extends JPanel {
     private static final long DISPLAY_MS = 10000;
 
+    private Component backdropSource;
     private GimmickScene scene;
     private Timer timer;
     private float phase;
@@ -33,6 +37,10 @@ public final class GimmickOverlay extends JPanel {
         setVisible(false);
     }
 
+    public void setBackdropSource(Component source) {
+        this.backdropSource = source;
+    }
+
     public void show(GimmickScene next) {
         if (next == null) {
             return;
@@ -40,12 +48,17 @@ public final class GimmickOverlay extends JPanel {
         if (timer != null) {
             timer.stop();
         }
+        boolean fullScreen = next.fullScreenEffect();
+        if (fullScreen) {
+            next.setBackdrop(captureBackdrop());
+        }
+
         scene = next;
-        phase = 0f;
+        phase = fullScreen ? 1f : 0f;
         fading = false;
         startedAt = System.currentTimeMillis();
 
-        if (scene.transparentOverlay()) {
+        if (fullScreen || scene.transparentOverlay()) {
             scene.reset(getWidth(), getHeight());
         } else {
             int cardW = cardWidth();
@@ -93,6 +106,26 @@ public final class GimmickOverlay extends JPanel {
         return false;
     }
 
+    private BufferedImage captureBackdrop() {
+        if (backdropSource == null) {
+            return null;
+        }
+        int width = Math.max(getWidth(), backdropSource.getWidth());
+        int height = Math.max(getHeight(), backdropSource.getHeight());
+        if (width <= 0 || height <= 0) {
+            return null;
+        }
+        RepaintManager.currentManager(backdropSource).validateInvalidComponents();
+        if (backdropSource instanceof java.awt.Container) {
+            ((java.awt.Container) backdropSource).validate();
+        }
+        BufferedImage snapshot = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D sg = snapshot.createGraphics();
+        backdropSource.printAll(sg);
+        sg.dispose();
+        return snapshot;
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         if (scene == null) {
@@ -100,6 +133,14 @@ public final class GimmickOverlay extends JPanel {
         }
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        if (scene.fullScreenEffect()) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.max(0f, Math.min(1f, phase))));
+            scene.draw(g2, getWidth(), getHeight());
+            g2.dispose();
+            return;
+        }
+
         double scale = popScale();
         double centerX = getWidth() / 2.0;
         double centerY = getHeight() / 2.0;
