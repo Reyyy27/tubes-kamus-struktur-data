@@ -1,12 +1,36 @@
 package com.kamusgimmick.ui;
 
-import com.kamusgimmick.data.RedBlackTree;
 import com.kamusgimmick.data.KamusRepository;
+import com.kamusgimmick.data.RedBlackTree;
 import com.kamusgimmick.gimmick.GimmickRegistry;
 import com.kamusgimmick.gimmick.GimmickScene;
 import com.kamusgimmick.model.KamusEntry;
 import com.kamusgimmick.model.SearchResult;
-
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Container;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.RenderingHints;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -20,27 +44,6 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.FocusEvent;
-import java.awt.event.FocusListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
 
 /** Jendela utama: tampilan awal ala Google, hasil + efek gimmick setelah mencari. */
 public final class MainFrame extends JFrame {
@@ -73,8 +76,22 @@ public final class MainFrame extends JFrame {
         JLayeredPane layer = new JLayeredPane();
         setContentPane(layer);
 
-        JPanel page = new JPanel(new BorderLayout());
-        page.setBackground(Color.WHITE);
+        // Background utama dengan gradasi warna modern (biru tua -> ungu)
+        JPanel page = new JPanel(new BorderLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(0x0F172A),
+                        getWidth(), getHeight(), new Color(0x312E81)
+                );
+                g2.setPaint(gp);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.dispose();
+            }
+        };
         layer.add(page, Integer.valueOf(0));
         overlay.setBounds(0, 0, 1000, 660);
         layer.add(overlay, Integer.valueOf(1));
@@ -101,15 +118,17 @@ public final class MainFrame extends JFrame {
         setLocationRelativeTo(null);
 
         results.setLayout(new BoxLayout(results, BoxLayout.Y_AXIS));
-        results.setBackground(Color.WHITE);
+        results.setOpaque(false);
         results.setBorder(BorderFactory.createEmptyBorder(8, 4, 24, 4));
 
         homeResults.setLayout(new BoxLayout(homeResults, BoxLayout.Y_AXIS));
-        homeResults.setBackground(Color.WHITE);
+        homeResults.setOpaque(false);
         homeResults.setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 4));
         homeResultScroll.setPreferredSize(new Dimension(820, 150));
         homeResultScroll.setMaximumSize(new Dimension(820, 150));
         homeResultScroll.setBorder(null);
+        homeResultScroll.setOpaque(false);
+        homeResultScroll.getViewport().setOpaque(false);
         homeResultScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         homeResultScroll.getVerticalScrollBar().setUnitIncrement(16);
         homeResultScroll.setVisible(false);
@@ -122,10 +141,12 @@ public final class MainFrame extends JFrame {
                 results.setBounds(Math.max(0, (size.width - width) / 2), 0, width, size.height);
             }
         };
-        wrap.setBackground(new Color(0xF8FAFC));
+        wrap.setOpaque(false);
         wrap.add(results);
         resultScroll = new JScrollPane(wrap);
         resultScroll.setBorder(null);
+        resultScroll.setOpaque(false);
+        resultScroll.getViewport().setOpaque(false);
         resultScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         resultScroll.getVerticalScrollBar().setUnitIncrement(16);
 
@@ -136,10 +157,20 @@ public final class MainFrame extends JFrame {
         centerCards.add(homeCenter(), "home");
         centerCards.add(resultScroll, "results");
 
-        JPanel statusBar = new JPanel(new BorderLayout());
-        statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xE2E8F0)));
+        JPanel statusBar = new JPanel(new BorderLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setColor(new Color(255, 255, 255, 18));
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        statusBar.setOpaque(false);
+        statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 40)));
         status.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-        status.setForeground(new Color(0x64748B));
+        status.setForeground(new Color(0xCBD5E1));
         status.setBorder(BorderFactory.createEmptyBorder(6, 18, 6, 18));
         JLabel count = new JLabel(repo.jumlahEnt() + " entri  •  v" + repo.versi());
         count.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
@@ -152,6 +183,7 @@ public final class MainFrame extends JFrame {
         page.add(centerCards, BorderLayout.CENTER);
         page.add(statusBar, BorderLayout.SOUTH);
 
+        suggestions.setOpaque(false);
         setupField();
         homeFieldHolder.add(field);
         homeSuggestions.add(suggestions);
@@ -165,30 +197,43 @@ public final class MainFrame extends JFrame {
     }
 
     private JPanel resultTop() {
-        JPanel panel = new JPanel(new BorderLayout(12, 2));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 20, 8, 20));
+        JPanel panel = new JPanel(new BorderLayout(12, 2)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setColor(new Color(255, 255, 255, 20));
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        panel.setOpaque(false);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(255, 255, 255, 40)),
+                BorderFactory.createEmptyBorder(12, 20, 8, 20)
+        ));
 
         JLabel brand = new JLabel("KamusNORMAL");
         brand.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
-        brand.setForeground(new Color(0x1D4ED8));
+        brand.setForeground(Color.WHITE);
 
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         row.setOpaque(false);
+        resultFieldHolder.setOpaque(false);
         row.add(resultFieldHolder);
 
         JButton cari = new JButton("Cari");
-        style(cari, new Color(0x2563EB));
+        style(cari, new Color(0x3B82F6));
         cari.addActionListener(e -> search());
         row.add(cari);
 
         JButton acak = new JButton("Kata Acak");
-        style(acak, new Color(0x0F766E));
+        style(acak, new Color(0x14B8A6));
         acak.addActionListener(e -> randomSearch());
         row.add(acak);
 
         ulangiButton = new JButton("Ulangi efek");
-        style(ulangiButton, new Color(0x7C3AED));
+        style(ulangiButton, new Color(0x8B5CF6));
         ulangiButton.setVisible(false);
         ulangiButton.addActionListener(e -> replayGimmick());
         row.add(ulangiButton);
@@ -207,7 +252,7 @@ public final class MainFrame extends JFrame {
 
     private JPanel homeCenter() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Color.WHITE);
+        panel.setOpaque(false);
 
         JPanel box = new JPanel();
         box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
@@ -216,13 +261,13 @@ public final class MainFrame extends JFrame {
 
         JLabel title = new JLabel("KamusNORMAL");
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 44));
-        title.setForeground(new Color(0x1D4ED8));
+        title.setForeground(Color.WHITE);
         title.setAlignmentX(CENTER_ALIGNMENT);
         box.add(title);
 
         JLabel subtitle = new JLabel("Kamus Indonesia ⇄ Inggris");
         subtitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        subtitle.setForeground(new Color(0x64748B));
+        subtitle.setForeground(new Color(0xCBD5E1));
         subtitle.setAlignmentX(CENTER_ALIGNMENT);
         box.add(Box.createVerticalStrut(6));
         box.add(subtitle);
@@ -236,13 +281,13 @@ public final class MainFrame extends JFrame {
         buttons.setOpaque(false);
         buttons.setAlignmentX(CENTER_ALIGNMENT);
         JButton cari = new JButton("Cari");
-        style(cari, new Color(0x2563EB));
+        style(cari, new Color(0x3B82F6));
         cari.addActionListener(e -> search());
         JButton acak = new JButton("Kata Acak");
-        style(acak, new Color(0x0F766E));
+        style(acak, new Color(0x14B8A6));
         acak.addActionListener(e -> randomSearch());
         homeUlangiButton = new JButton("Ulangi efek");
-        style(homeUlangiButton, new Color(0x7C3AED));
+        style(homeUlangiButton, new Color(0x8B5CF6));
         homeUlangiButton.setVisible(false);
         homeUlangiButton.addActionListener(e -> replayGimmick());
         buttons.add(cari);
@@ -260,7 +305,7 @@ public final class MainFrame extends JFrame {
 
         JLabel coba = new JLabel("Coba kata yang punya gimmick:");
         coba.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        coba.setForeground(new Color(0x94A3B8));
+        coba.setForeground(new Color(0xCBD5E1));
         coba.setAlignmentX(CENTER_ALIGNMENT);
         box.add(coba);
         box.add(Box.createVerticalStrut(8));
@@ -271,9 +316,12 @@ public final class MainFrame extends JFrame {
         for (String word : new String[]{"mobil listrik", "dosen", "telepon", "mencurigakan"}) {
             JButton chip = new JButton(word);
             chip.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-            chip.setForeground(new Color(0x1D4ED8));
-            chip.setBackground(new Color(0xEFF6FF));
-            chip.setBorder(BorderFactory.createLineBorder(new Color(0xBFDBFE), 1, true));
+            chip.setForeground(Color.WHITE);
+            chip.setBackground(new Color(255, 255, 255, 35));
+            chip.setContentAreaFilled(false);
+            chip.setOpaque(true);
+            chip.setOpaque(false);
+            chip.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 90), 1, true));
             chip.setFocusPainted(false);
             chip.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             chip.setBorder(BorderFactory.createCompoundBorder(chip.getBorder(),
@@ -297,13 +345,14 @@ public final class MainFrame extends JFrame {
     private void setupField() {
         settingText = true;
         field.setText(PLACEHOLDER);
-        field.setForeground(new Color(0x94A3B8));
+        field.setForeground(new Color(0x64748B));
         settingText = false;
         field.setHorizontalAlignment(SwingConstants.CENTER);
         field.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
         field.setPreferredSize(new Dimension(560, 46));
+        field.setBackground(new Color(255, 255, 255, 230));
         field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0x94A3B8), 1, true),
+                BorderFactory.createLineBorder(new Color(255, 255, 255, 160), 1, true),
                 BorderFactory.createEmptyBorder(6, 14, 6, 14)));
 
         field.getDocument().addDocumentListener(new DocumentListener() {
@@ -334,7 +383,7 @@ public final class MainFrame extends JFrame {
                 if (field.getText().trim().isEmpty()) {
                     settingText = true;
                     field.setText(PLACEHOLDER);
-                    field.setForeground(new Color(0x94A3B8));
+                    field.setForeground(new Color(0x64748B));
                     settingText = false;
                 }
             }
@@ -354,14 +403,15 @@ public final class MainFrame extends JFrame {
         if (!words.isEmpty()) {
             JLabel label = new JLabel("Saran:");
             label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-            label.setForeground(new Color(0x64748B));
+            label.setForeground(new Color(0xCBD5E1));
             suggestions.add(label);
             for (String word : words) {
                 JButton button = new JButton(word.length() > 26 ? word.substring(0, 25) + "…" : word);
                 button.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-                button.setForeground(new Color(0x1D4ED8));
-                button.setBackground(new Color(0xEFF6FF));
-                button.setBorder(BorderFactory.createLineBorder(new Color(0xBFDBFE), 1, true));
+                button.setForeground(Color.WHITE);
+                button.setBackground(new Color(255, 255, 255, 35));
+                button.setContentAreaFilled(false);
+                button.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 90), 1, true));
                 button.setFocusPainted(false);
                 button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 button.setBorder(BorderFactory.createCompoundBorder(button.getBorder(),
@@ -457,7 +507,7 @@ public final class MainFrame extends JFrame {
 
     private void renderResultsInto(JPanel target, String query, SearchResult result) {
         target.removeAll();
-        JLabel summary = new JLabel("<html><span style='color:#64748B;font-size:12px'>"
+        JLabel summary = new JLabel("<html><span style='color:#E2E8F0;font-size:12px'>"
                 + "Hasil untuk <b>" + escape(query) + "</b>"
                 + (result.found() ? "" : "  •  tidak ditemukan") + "</span></html>");
         summary.setAlignmentX(LEFT_ALIGNMENT);
@@ -496,18 +546,18 @@ public final class MainFrame extends JFrame {
 
     private JPanel notFoundCard(String query, List<String> suggestions) {
         JPanel card = infoCard();
-        card.add(html("<html><b style='font-size:15px;color:#B91C1C'>"
+        card.add(html("<html><b style='font-size:15px;color:#FCA5A5'>"
                 + "Kata '" + escape(query) + "' belum ada di kamus.</b><br><br>"
-                + "<span style='color:#475569;font-size:13px'>Mungkin maksudmu:</span></html>"));
+                + "<span style='color:#E2E8F0;font-size:13px'>Mungkin maksudmu:</span></html>"));
         if (suggestions.isEmpty()) {
-            card.add(html("<html><i style='color:#64748B'>Tidak ada saran. Coba kata kunci lain.</i></html>"));
+            card.add(html("<html><i style='color:#CBD5E1'>Tidak ada saran. Coba kata kunci lain.</i></html>"));
         } else {
             JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
             row.setOpaque(false);
             row.setAlignmentX(LEFT_ALIGNMENT);
             for (String word : suggestions) {
                 JButton b = new JButton(word);
-                style(b, new Color(0x2563EB));
+                style(b, new Color(0x3B82F6));
                 b.addActionListener(e -> {
                     field.setText(word);
                     search();
@@ -520,13 +570,25 @@ public final class MainFrame extends JFrame {
     }
 
     private JPanel infoCard() {
-        JPanel card = new JPanel();
+        JPanel card = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, new Color(255, 255, 255, 50),
+                        getWidth(), getHeight(), new Color(255, 255, 255, 20)));
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+                g2.setColor(new Color(255, 255, 255, 100));
+                g2.setStroke(new BasicStroke(1.2f));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        card.setOpaque(false);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
         card.setAlignmentX(LEFT_ALIGNMENT);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xBFDBFE), 1, true),
-                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+        card.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
         return card;
     }
 

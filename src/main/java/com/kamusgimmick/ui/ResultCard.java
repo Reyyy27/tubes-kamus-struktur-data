@@ -1,35 +1,39 @@
 package com.kamusgimmick.ui;
 
 import com.kamusgimmick.model.KamusEntry;
-
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FlowLayout;
 
-/** Kartu hasil terjemahan. */
+/** Kartu hasil terjemahan dengan efek kaca transparan (glassmorphism). */
 public final class ResultCard extends JPanel {
+    private final boolean compact;
+
     public ResultCard(KamusEntry entry, String direction, boolean compact, String gimmickLabel) {
+        this.compact = compact;
         setLayout(new BorderLayout(6, 4));
-        setBackground(Color.WHITE);
+        setOpaque(false);
         setAlignmentX(LEFT_ALIGNMENT);
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(
-                        compact ? new Color(0xE2E8F0) : new Color(0xBFDBFE), 1, true),
-                BorderFactory.createEmptyBorder(compact ? 8 : 12, 12, compact ? 8 : 12, 12)));
+        setBorder(BorderFactory.createEmptyBorder(compact ? 10 : 14, 16, compact ? 10 : 14, 16));
 
         JPanel head = new JPanel(new BorderLayout(8, 2));
         head.setOpaque(false);
         int size = compact ? 14 : 17;
-        JLabel words = new JLabel("<html><b style='font-size:" + size + "px;color:#0F172A'>"
-                + escape(entry.indonesia()) + "</b> <font color='#2563EB'>&rarr;</font> "
-                + "<b style='font-size:" + size + "px;color:#2563EB'>"
+        JLabel words = new JLabel("<html><b style='font-size:" + size + "px;color:#FFFFFF'>"
+                + escape(entry.indonesia()) + "</b> <font color='#93C5FD'>&rarr;</font> "
+                + "<b style='font-size:" + size + "px;color:#60A5FA'>"
                 + escape(entry.inggris()) + "</b></html>");
         head.add(words, BorderLayout.WEST);
         add(head, BorderLayout.NORTH);
@@ -51,23 +55,51 @@ public final class ResultCard extends JPanel {
         footer.setOpaque(false);
         JLabel badge = new JLabel(entry.jenis());
         badge.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 10));
-        badge.setForeground(new Color(0x1D4ED8));
+        badge.setForeground(new Color(0xDBEAFE));
         badge.setOpaque(true);
-        badge.setBackground(new Color(0xEFF6FF));
+        badge.setBackground(new Color(59, 130, 246, 90));
         badge.setBorder(BorderFactory.createEmptyBorder(3, 9, 3, 9));
         footer.add(badge);
         if (direction != null && !direction.isEmpty()) {
-            footer.add(small(direction, new Color(0x64748B)));
+            footer.add(small(direction, new Color(0xCBD5E1)));
         }
         if (gimmickLabel != null && !gimmickLabel.isEmpty()) {
-            JLabel g = small("★ Gimmick: " + gimmickLabel, new Color(0xB45309));
+            JLabel g = small("★ Gimmick: " + gimmickLabel, new Color(0xFDE68A));
             g.setOpaque(true);
-            g.setBackground(new Color(0xFEF3C7));
+            g.setBackground(new Color(217, 119, 6, 90));
             g.setBorder(BorderFactory.createEmptyBorder(2, 8, 2, 8));
             footer.add(g);
         }
         add(footer, BorderLayout.SOUTH);
         setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        int width = getWidth();
+        int height = getHeight();
+        int radius = 18;
+
+        // Lapisan kaca semi-transparan
+        int alphaTop = compact ? 30 : 50;
+        int alphaBottom = compact ? 15 : 22;
+        GradientPaint glassGrad = new GradientPaint(
+                0, 0, new Color(255, 255, 255, alphaTop),
+                width, height, new Color(255, 255, 255, alphaBottom)
+        );
+        g2.setPaint(glassGrad);
+        g2.fillRoundRect(0, 0, width - 1, height - 1, radius, radius);
+
+        // Garis tepi kaca tipis
+        g2.setColor(new Color(255, 255, 255, compact ? 60 : 105));
+        g2.setStroke(new BasicStroke(1.2f));
+        g2.drawRoundRect(0, 0, width - 1, height - 1, radius, radius);
+
+        g2.dispose();
+        super.paintComponent(g);
     }
 
     private static JTextArea area(String text, boolean italic) {
@@ -80,7 +112,7 @@ public final class ResultCard extends JPanel {
         area.setRows(2);
         Font font = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
         area.setFont(italic ? font.deriveFont(Font.ITALIC) : font);
-        area.setForeground(italic ? new Color(0x64748B) : new Color(0x334155));
+        area.setForeground(italic ? new Color(0xCBD5E1) : new Color(0xF1F5F9));
         area.setBorder(BorderFactory.createEmptyBorder(4, 0, 3, 0));
         area.setMaximumSize(new Dimension(Integer.MAX_VALUE, area.getPreferredSize().height));
         return area;
