@@ -21,6 +21,8 @@ import java.awt.geom.RoundRectangle2D;
  */
 public final class GimmickOverlay extends JPanel {
     private static final long DISPLAY_MS = 10000;
+    private static final int MAX_CARD_WIDTH = 900;
+    private static final int MAX_CARD_HEIGHT = 560;
 
     private GimmickScene scene;
     private Timer timer;
@@ -45,9 +47,13 @@ public final class GimmickOverlay extends JPanel {
         fading = false;
         startedAt = System.currentTimeMillis();
 
-        int cardW = Math.min(580, Math.max(260, getWidth() - 80));
-        int cardH = Math.min(350, Math.max(210, getHeight() - 150));
-        scene.reset(cardW - 20, cardH - 72);
+        if (scene.transparentOverlay()) {
+            scene.reset(getWidth(), getHeight());
+        } else {
+            int cardW = cardWidth();
+            int cardH = cardHeight();
+            scene.reset(cardW - 20, cardH - 72);
+        }
 
         setVisible(true);
         timer = new Timer(30, e -> {
@@ -97,15 +103,24 @@ public final class GimmickOverlay extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
+        if (scene.transparentOverlay()) {
+            g2.setColor(new Color(15, 23, 42, (int) (40 * phase)));
+            g2.fillRect(0, 0, getWidth(), getHeight());
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, phase));
+            scene.draw(g2, getWidth(), getHeight());
+            g2.dispose();
+            return;
+        }
+
         // Pewarnaan latar seluruh halaman mengikuti tema gimmick.
         Color tint = tintFor(scene);
         g2.setColor(new Color(tint.getRed(), tint.getGreen(), tint.getBlue(), (int) (30 * phase)));
         g2.fillRect(0, 0, getWidth(), getHeight());
 
-        int cardW = Math.min(580, Math.max(260, getWidth() - 80));
-        int cardH = Math.min(350, Math.max(210, getHeight() - 150));
+        int cardW = cardWidth();
+        int cardH = cardHeight();
         int cx = (getWidth() - cardW) / 2;
-        int cy = Math.max(64, (getHeight() - cardH) / 2 - 30);
+        int cy = Math.max(32, (getHeight() - cardH) / 2);
 
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, phase));
 
@@ -163,7 +178,16 @@ public final class GimmickOverlay extends JPanel {
         if (name.equals("CoffeeScene")) return new Color(0x92400E);
         if (name.equals("StarScene")) return new Color(0x6366F1);
         if (name.equals("NotFoundScene")) return new Color(0x64748B);
+        if (name.equals("TeleponScene")) return new Color(0x0F766E);
         if (name.equals("ContohGimmick")) return new Color(0x6366F1);
         return new Color(0x2563EB);
+    }
+
+    private int cardWidth() {
+        return Math.min(MAX_CARD_WIDTH, Math.max(260, getWidth() - 40));
+    }
+
+    private int cardHeight() {
+        return Math.min(MAX_CARD_HEIGHT, Math.max(210, getHeight() - 80));
     }
 }

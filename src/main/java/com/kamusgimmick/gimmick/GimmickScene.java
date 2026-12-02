@@ -11,6 +11,10 @@ public interface GimmickScene {
     void tick();
     void draw(Graphics2D g, int width, int height);
 
+    default boolean transparentOverlay() {
+        return false;
+    }
+
     default int fps() {
         return 30;
     }

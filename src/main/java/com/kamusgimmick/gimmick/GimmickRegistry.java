@@ -1,6 +1,7 @@
 package com.kamusgimmick.gimmick;
 
 import com.kamusgimmick.data.RedBlackTree;
+import com.kamusgimmick.gimmick.scenes.TeleponScene;
 import com.kamusgimmick.model.KamusEntry;
 
 import java.util.ArrayList;
@@ -9,9 +10,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Daftar aturan gimmick.
- *
- * SECARA DEFAULT KOSONG: tidak ada efek yang muncul saat mencari.
+ * Daftar aturan gimmick yang aktif.
  * Untuk menambah gimmick, ikuti langkah di README.md atau contoh di bawah:
  *
  *   1. Buat kelas scene (lihat ContohGimmick.java) yang mengimplementasikan GimmickScene.
@@ -44,13 +43,12 @@ public final class GimmickRegistry {
         }
     }
 
-    /** Tempat mendaftarkan gimmick. Biarkan kosong jika belum ingin ada efek. */
+    /** Daftar aturan gimmick yang aktif. */
     private static final List<Rule> RULES = new ArrayList<>();
 
-    // CONTOH PENDAFTARAN (hapus tanda komentar untuk mengaktifkan):
-    // static {
-    //     RULES.add(new Rule(ContohGimmick::new, "contoh", "demo", "coba"));
-    // }
+    static {
+        RULES.add(new Rule(TeleponScene::new, "telepon", "telephone"));
+    }
 
     private GimmickRegistry() { }
 

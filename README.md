@@ -34,11 +34,15 @@ Efek bisa ditutup dengan klik di mana saja, atau diputar lagi lewat tombol **Ula
 | `jantung`, `cinta`, `bahagia`, `heart` | ❤️ Jantung berdetak + hati melayang |
 | `kopi`, `coffee` | ☕ Uap kopi mengepul |
 | `bintang`, `bulan`, `malam`, `star` | ⭐ Langit malam + bintang jatuh |
+| `telepon`, `telephone` | 📱 Layar panggilan masuk dalam rasio portrait ponsel |
 | kata lain yang ditemukan | 🎉 Konfeti "KATA DITEMUKAN!" |
 | kata tidak ditemukan | 🔍 Kaca pembesar goyah + saran |
 
-Animasi dibuat **murni dengan `Graphics2D` + `javax.swing.Timer`**, bukan file GIF, sehingga
-tidak perlu aset eksternal dan tetap tajam di semua ukuran jendela.
+Scene telepon menampilkan aset PNG dari `src/main/resources/gimmick/telepon.png`. Ganti PNG
+tersebut dengan gambar sendiri (pertahankan nama dan lokasi), lalu jalankan `build.bat` /
+`build.sh` agar aset baru tersalin ke aplikasi. Overlay telepon tidak memakai kartu putih;
+gunakan PNG dengan kanal alpha transparan di luar gambar ponsel agar halaman di belakangnya
+terlihat natural.
 
 ## 📁 Struktur proyek
 
