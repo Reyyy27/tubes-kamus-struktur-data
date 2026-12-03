@@ -303,36 +303,25 @@ public final class MainFrame extends JFrame {
         box.add(homeResultScroll);
         box.add(Box.createVerticalStrut(20));
 
-        JLabel coba = new JLabel("Coba kata yang punya gimmick:");
-        coba.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        coba.setForeground(new Color(0xCBD5E1));
-        coba.setAlignmentX(CENTER_ALIGNMENT);
-        box.add(coba);
-        box.add(Box.createVerticalStrut(8));
+        JPanel gimmickTips = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(255, 255, 255, 18));
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                g2.setColor(new Color(255, 255, 255, 35));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        gimmickTips.setOpaque(false);
+        gimmickTips.setLayout(new BoxLayout(gimmickTips, BoxLayout.Y_AXIS));
+        gimmickTips.setAlignmentX(CENTER_ALIGNMENT);
+        gimmickTips.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
 
-        JPanel chips = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
-        chips.setOpaque(false);
-        chips.setAlignmentX(CENTER_ALIGNMENT);
-        for (String word : new String[]{"mobil listrik", "dosen", "telepon", "mencurigakan"}) {
-            JButton chip = new JButton(word);
-            chip.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-            chip.setForeground(Color.WHITE);
-            chip.setBackground(new Color(255, 255, 255, 35));
-            chip.setContentAreaFilled(false);
-            chip.setOpaque(true);
-            chip.setOpaque(false);
-            chip.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 90), 1, true));
-            chip.setFocusPainted(false);
-            chip.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            chip.setBorder(BorderFactory.createCompoundBorder(chip.getBorder(),
-                    BorderFactory.createEmptyBorder(4, 9, 4, 9)));
-            chip.addActionListener(e -> {
-                field.setText(word);
-                search();
-            });
-            chips.add(chip);
-        }
-        box.add(chips);
+        
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -406,16 +395,8 @@ public final class MainFrame extends JFrame {
             label.setForeground(new Color(0xCBD5E1));
             suggestions.add(label);
             for (String word : words) {
-                JButton button = new JButton(word.length() > 26 ? word.substring(0, 25) + "…" : word);
-                button.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
-                button.setForeground(Color.WHITE);
-                button.setBackground(new Color(255, 255, 255, 35));
-                button.setContentAreaFilled(false);
-                button.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 90), 1, true));
-                button.setFocusPainted(false);
-                button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                button.setBorder(BorderFactory.createCompoundBorder(button.getBorder(),
-                        BorderFactory.createEmptyBorder(3, 8, 3, 8)));
+                String labelText = word.length() > 26 ? word.substring(0, 25) + "…" : word;
+                JButton button = createSpecialSuggestionButton(word, labelText);
                 button.addActionListener(e -> {
                     field.setText(word);
                     search();
@@ -556,8 +537,7 @@ public final class MainFrame extends JFrame {
             row.setOpaque(false);
             row.setAlignmentX(LEFT_ALIGNMENT);
             for (String word : suggestions) {
-                JButton b = new JButton(word);
-                style(b, new Color(0x3B82F6));
+                JButton b = createSpecialSuggestionButton(word, word);
                 b.addActionListener(e -> {
                     field.setText(word);
                     search();
@@ -597,6 +577,64 @@ public final class MainFrame extends JFrame {
         label.setAlignmentX(LEFT_ALIGNMENT);
         label.setHorizontalAlignment(SwingConstants.LEFT);
         return label;
+    }
+
+    private JButton createSpecialSuggestionButton(String word, String labelText) {
+        boolean special = GimmickRegistry.isGimmickWord(word);
+        JButton button = new JButton(special ? "★ " + labelText : labelText) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                if (special) {
+                    g2.setPaint(new GradientPaint(
+                            0, 0, new Color(0xEF4444),
+                            getWidth(), 0,
+                            new Color(0x8B5CF6)));
+                } else {
+                    g2.setColor(new Color(255, 255, 255, 35));
+                }
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+
+            @Override
+            protected void paintBorder(Graphics g) {
+                if (!special) {
+                    super.paintBorder(g);
+                    return;
+                }
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setStroke(new BasicStroke(2f));
+                Color[] rainbow = {
+                        new Color(0xEF4444), new Color(0xF97316),
+                        new Color(0xFACC15), new Color(0x22C55E),
+                        new Color(0x38BDF8), new Color(0xA855F7)
+                };
+                int segmentWidth = Math.max(1, (getWidth() - 1) / rainbow.length);
+                for (int i = 0; i < rainbow.length; i++) {
+                    g2.setColor(rainbow[i]);
+                    g2.drawLine(i * segmentWidth, 0,
+                            Math.min(getWidth() - 1, (i + 1) * segmentWidth), 0);
+                    g2.drawLine(i * segmentWidth, getHeight() - 1,
+                            Math.min(getWidth() - 1, (i + 1) * segmentWidth), getHeight() - 1);
+                }
+                g2.dispose();
+            }
+        };
+        button.setFont(new Font(Font.SANS_SERIF, special ? Font.BOLD : Font.PLAIN, special ? 12 : 11));
+        button.setForeground(Color.WHITE);
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(true);
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(0, 0, 0, 0),
+                BorderFactory.createEmptyBorder(3, 8, 3, 8)));
+        return button;
     }
 
     private void style(JButton button, Color background) {

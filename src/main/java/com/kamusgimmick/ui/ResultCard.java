@@ -20,9 +20,11 @@ import javax.swing.JTextArea;
 /** Kartu hasil terjemahan dengan efek kaca transparan (glassmorphism). */
 public final class ResultCard extends JPanel {
     private final boolean compact;
+    private final boolean special;
 
     public ResultCard(KamusEntry entry, String direction, boolean compact, String gimmickLabel) {
         this.compact = compact;
+        this.special = gimmickLabel != null && !gimmickLabel.isEmpty();
         setLayout(new BorderLayout(6, 4));
         setOpaque(false);
         setAlignmentX(LEFT_ALIGNMENT);
@@ -93,10 +95,26 @@ public final class ResultCard extends JPanel {
         g2.setPaint(glassGrad);
         g2.fillRoundRect(0, 0, width - 1, height - 1, radius, radius);
 
-        // Garis tepi kaca tipis
-        g2.setColor(new Color(255, 255, 255, compact ? 60 : 105));
-        g2.setStroke(new BasicStroke(1.2f));
-        g2.drawRoundRect(0, 0, width - 1, height - 1, radius, radius);
+        // Kartu special memakai garis pelangi sebagai penanda item gimmick.
+        if (special) {
+            g2.setStroke(new BasicStroke(2.2f));
+            Color[] rainbow = {
+                    new Color(0xEF4444), new Color(0xF97316), new Color(0xFACC15),
+                    new Color(0x22C55E), new Color(0x38BDF8), new Color(0xA855F7)
+            };
+            int segmentWidth = Math.max(1, (width - 1) / rainbow.length);
+            for (int i = 0; i < rainbow.length; i++) {
+                g2.setColor(rainbow[i]);
+                int x1 = i * segmentWidth;
+                int x2 = i == rainbow.length - 1 ? width - 1 : (i + 1) * segmentWidth;
+                g2.drawLine(x1, 0, x2, 0);
+                g2.drawLine(x1, height - 1, x2, height - 1);
+            }
+        } else {
+            g2.setColor(new Color(255, 255, 255, compact ? 60 : 105));
+            g2.setStroke(new BasicStroke(1.2f));
+            g2.drawRoundRect(0, 0, width - 1, height - 1, radius, radius);
+        }
 
         g2.dispose();
         super.paintComponent(g);

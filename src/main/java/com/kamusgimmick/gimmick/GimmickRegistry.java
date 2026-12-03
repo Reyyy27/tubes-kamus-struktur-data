@@ -58,6 +58,20 @@ public final class GimmickRegistry {
 
     private GimmickRegistry() { }
 
+    /** Mengecek apakah sebuah kata atau frasa memiliki gimmick berdasarkan kata kunci registry. */
+    public static boolean isGimmickWord(String text) {
+        if (text == null || text.isBlank() || RULES.isEmpty()) {
+            return false;
+        }
+        String haystack = " " + RedBlackTree.normalize(text) + " ";
+        for (Rule rule : RULES) {
+            if (rule.matches(haystack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Mengembalikan scene yang cocok, atau null bila tidak ada gimmick terdaftar.
      * MainFrame hanya menampilkan popup bila hasilnya tidak null.
