@@ -16,8 +16,8 @@ import java.awt.Graphics2D;
  *   2. Isi label() dan emoji() untuk judul popup.
  *   3. Gambar apa saja di draw(Graphics2D, width, height).
  *   4. update variabel di onTick() jika perlu animasi.
- *   5. Daftarkan di GimmickRegistry.RULES:
- *          RULES.add(new Rule(ContohGimmick::new, "kata-kunci"));
+ *   5. Daftarkan di GimmickRegistry:
+ *          register("contoh", ContohGimmick::new, "kata-kunci");
  *   6. (Opsional) tambahkan "gimmick": "id" pada entri JSON.
  */
 public final class ContohGimmick extends AbstractScene {

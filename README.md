@@ -54,8 +54,7 @@ src/
     │   ├── Main.java                     # Entry point
     │   ├── data/
     │   │   ├── Json.java                 # Parser JSON minimal (no dependency)
-    │   │   ├── KamusHashMap.java         # HashMap custom (separate chaining)
-    │   │   ├── Trie.java                 # Trie untuk autocomplete
+    │   │   ├── RedBlackTree.java         # Red Black Tree generik (7 kompartemen node)
     │   │   └── KamusRepository.java      # Loader dataset + logika pencarian
     │   ├── gimmick/
     │   │   ├── GimmickScene.java         # Interface animasi
@@ -76,9 +75,12 @@ build.sh  / run.sh                        # Build & jalankan di Linux/Mac
 
 ### Struktur data yang dipakai
 
-- **HashMap buatan sendiri** (`KamusHashMap`) dengan *separate chaining* untuk pencarian
-  exact O(1) rata-rata. Kata Indonesia dan Inggris sama-sama jadi kunci.
-- **Trie** (`Trie`) untuk saran otomatis berdasarkan prefiks.
+- **Red Black Tree** (`RedBlackTree`) untuk kamus dan pengelolaan gimmick. Setiap node
+  memiliki tujuh kompartemen: `parent`, `isRed`, `key`, `value`, `left`, `right`, dan
+  `gimmick` (kompartemen tambahan). Pencarian exact O(log n), autocomplete memakai
+  traversal prefiks O(log n + k).
+- **Pohon gimmick**: `GimmickRegistry` menyimpan aturan di `RedBlackTree<Rule>` dengan
+  key berupa kata kunci/id gimmick dan kompartemen `gimmick` berisi id gimmick.
 - **JSON** diparse oleh `Json.java` sendiri (object, array, string, number, boolean, null).
 
 ## ▶️ Cara menjalankan
@@ -117,7 +119,8 @@ java -cp out com.kamusgimmick.Main
 2. `gimmick` opsional. Isi dengan id gimmick yang ada di objek `"gimmick"`, atau kosongkan
    untuk animasi konfeti default.
 3. Untuk gimmick benar-benar baru, buat kelas scene di `gimmick/scenes/` lalu daftarkan
-   kata kuncinya di `GimmickRegistry.RULES`.
+   id dan kata kuncinya dengan `register("id", NamaScene::new, "kata", "word")` di
+   `GimmickRegistry`.
 4. Jalankan `build.bat` / `build.sh` lagi.
 
 ## 🛠 Troubleshooting

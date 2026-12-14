@@ -18,7 +18,7 @@ Pengguna ketik kata  →  MainFrame.search()
                               ▼
           GimmickRegistry.sceneFor(query, entry)
                               │
-        cek RULES satu per satu (dari atas ke bawah)
+        cari potongan teks di RULES (Red Black Tree)
                               │
               ┌───────────────┴───────────────┐
          ada yang cocok                  tidak ada yang cocok
@@ -56,7 +56,7 @@ Hal penting dari alur di atas:
 | `gimmick/GimmickScene.java` | Interface animasi: `label()`, `emoji()`, `reset()`, `tick()`, `draw()` |
 | `gimmick/AbstractScene.java` | Kelas dasar (hitung `frame`, ukuran `w`/`h`, helper `rnd`, `alpha`, `background`) |
 | `gimmick/scenes/*.java` | Satu kelas per gimmick |
-| `gimmick/GimmickRegistry.java` | **Pintu masuk gimmick**: daftar `RULES` (kata kunci → scene) |
+| `gimmick/GimmickRegistry.java` | **Pintu masuk gimmick**: `RULES` berupa Red Black Tree (kata kunci/id → rule scene) |
 | `SoundPlayer.java` | Memutar file suara dari `resources/sounds/` (dipakai scene yang punya efek suara) |
 | `ui/GimmickOverlay.java` | Menampilkan popup, timer animasi, fade, dan warna latar (tint) |
 | `resources/gimmick/*.png` | Aset gambar untuk gimmick bertipe gambar |
@@ -231,15 +231,19 @@ Buka `gimmick/GimmickRegistry.java`:
 
    ```java
    static {
-       RULES.add(new Rule(MobilListrikScene::new, "mobil listrik", "electric car", "electric vehicle"));
-       RULES.add(new Rule(DosenScene::new, "dosen", "pengajar", "lecturer", "teacher"));
-       RULES.add(new Rule(TeleponScene::new, "telepon", "telephone"));
-       RULES.add(new Rule(SusScene::new, "suspicious"));
-       RULES.add(new Rule(KopiScene::new, "kopi", "coffee"));   // ← baris baru
+       register("mobil-listrik", MobilListrikScene::new,
+               "mobil listrik", "electric car", "electric vehicle");
+       register("dosen", DosenScene::new, "dosen", "pengajar", "lecturer", "teacher");
+       register("telepon", TeleponScene::new, "telepon", "telephone");
+       register("suspicious", SusScene::new, "suspicious");
+       register("kopi", KopiScene::new, "kopi", "coffee");   // ← baris baru
    }
    ```
 
-Argumen pertama `Rule` adalah *factory* (`NamaScene::new`), sisanya adalah kata kunci.
+Argumen pertama adalah **id gimmick** (dipakai untuk tag `"gimmick"` di JSON), argumen
+kedua adalah *factory* (`NamaScene::new`), sisanya adalah kata kunci. Setiap kata kunci
+dan id dimasukkan sebagai key ke Red Black Tree `RULES`; kompartemen `gimmick` pada node
+menyimpan id tersebut. Urutan `register(...)` tetap menentukan prioritas.
 
 **Aturan penulisan kata kunci:**
 
@@ -306,7 +310,7 @@ run.bat
 - [ ] Aset PNG ada di `src/main/resources/gimmick/` dan path di kode sama persis (huruf besar/kecil berpengaruh).
 - [ ] (Jika bersuara) file WAV ada di `src/main/resources/sounds/` dan nama di `playSound(...)` sama persis.
 - [ ] Kelas scene dibuat di `gimmick/scenes/`.
-- [ ] `import` dan `RULES.add(...)` sudah ada di `GimmickRegistry`.
+- [ ] `import` dan `register(...)` sudah ada di `GimmickRegistry`.
 - [ ] Kata kunci huruf kecil, ada padanan Indonesia dan Inggris, dan tidak terlalu pendek.
 - [ ] Urutan di `RULES` sudah benar (spesifik di atas, umum di bawah).
 - [ ] Sudah build ulang dan dicoba dengan mengetik kata Indonesia **dan** Inggrisnya.
@@ -320,7 +324,7 @@ run.bat
 
 | Gejala | Penyebab yang umum |
 |---|---|
-| Gimmick tidak muncul sama sekali | Kata belum ada di `kamus.json`, atau kata kunci tidak huruf kecil, atau lupa `RULES.add(...)` |
+| Gimmick tidak muncul sama sekali | Kata belum ada di `kamus.json`, atau kata kunci tidak huruf kecil, atau lupa `register(...)` |
 | Gimmick yang salah yang muncul | Ada aturan lain di atasnya yang kata kuncinya ikut cocok (substring). Pindahkan urutan atau perketat kata kunci |
 | Gimmick muncul di kata yang tidak terkait | Kata kunci terlalu pendek. Gunakan spasi pembatas, mis. `" sus "` |
 | Error `Aset gambar tidak ditemukan` | Nama/path PNG salah, atau lupa build ulang (build menyalin `resources` ke `out/`) |
@@ -336,4 +340,4 @@ run.bat
 ## 6. Ringkasan satu baris
 
 > Pastikan kata ada di `kamus.json` → buat `XxxScene` di `gimmick/scenes/` → daftarkan
-> `RULES.add(new Rule(XxxScene::new, "kata", "word"))` di `GimmickRegistry` → build ulang.
+> `register("id", XxxScene::new, "kata", "word")` di `GimmickRegistry` → build ulang.

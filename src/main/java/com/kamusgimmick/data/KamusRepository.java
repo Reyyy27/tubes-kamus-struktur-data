@@ -24,7 +24,7 @@ import java.util.Random;
 public final class KamusRepository {
     private static final String DATASET = "dataset/kamus.json";
 
-    private final RedBlackTree byWord = new RedBlackTree();
+    private final RedBlackTree<KamusEntry> byWord = new RedBlackTree<>();
     private final List<KamusEntry> entries = new ArrayList<>();
     private final Map<String, Map<String, Object>> gimmickInfo = new LinkedHashMap<>();
     private final Random random = new Random();
@@ -57,8 +57,9 @@ public final class KamusRepository {
                 continue;
             }
             entries.add(entry);
-            byWord.put(RedBlackTree.normalize(entry.indonesia()), entry);
-            byWord.put(RedBlackTree.normalize(entry.inggris()), entry);
+            // Kompartemen gimmick ikut diisi di setiap node (Indonesia & Inggris).
+            byWord.put(RedBlackTree.normalize(entry.indonesia()), entry, entry.gimmick());
+            byWord.put(RedBlackTree.normalize(entry.inggris()), entry, entry.gimmick());
         }
 
         // Info gimmick sengaja kosong. Tempat ini dipakai jika nanti ingin
